@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>海洋声传播信号级仿真系统 · Ocean Acoustic Signal-level Simulation System V8.1</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ================= 标题栏（V5.2：单行 —— 系统名 + 宣传语 + 方案类功能按钮同行；
+       运行 / 终止 / 操作日志 / 帮助文档 已下移到左侧面板底部（2×2） ================= -->
+  <div class="topbar">
+    <div class="tb-row tb-main-row">
+      <div class="brand">
+        <div class="logo">海洋声传播信号级仿真系统</div>
+        <div class="ver-badge" id="ver-badge" title="当前版本">V8.1</div>
+      </div>
+      <div class="promo-inline" id="promo-bar">
+        <span class="promo-deco">◆</span>
+        <span class="promo-text" id="promo-text">老海出手必是精品，更多免费软件关注海疆智造公众抖音号，加老海微信索取</span>
+        <span class="promo-deco">◆</span>
+      </div>
+      <button class="tbtn" id="btn-new">新建</button>
+      <button class="tbtn" id="btn-save">保存方案</button>
+      <button class="tbtn" id="btn-load">加载方案</button>
+      <button class="tbtn" id="btn-examples">标准算例</button>
+      <div class="theme-switch" id="theme-switch" title="界面主题：亮色 / 暗色（界面、图表与三维场景同步切换）">
+        <button data-theme="light">☀ 亮色</button>
+        <button data-theme="dark" class="active">☾ 暗色</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="workspace">
+    <!-- ================= 左侧控制面板 ================= -->
+    <aside class="sidebar">
+      <div class="tabbar" id="tabbar">
+        <button data-tab="geo" class="active">海区参数<br>设置</button>
+        <button data-tab="env">环境参数<br>设置</button>
+        <button data-tab="src">声源单元<br>设置</button>
+        <button data-tab="rx">接收单元<br>设置</button>
+        <button data-tab="model">传播模型<br>设置</button>
+        <button data-tab="calc">仿真参数<br>设置</button>
+        <button data-tab="sig">信号处理<br>设置</button>
+        <button data-tab="sonar">评估参数<br>设置</button>
+      </div>
+      <div class="panels" id="panels">
+        <div class="panel active" id="panel-geo"></div>
+        <div class="panel" id="panel-env"></div>
+        <div class="panel" id="panel-src"></div>
+        <div class="panel" id="panel-rx"></div>
+        <div class="panel" id="panel-model"></div>
+        <div class="panel" id="panel-calc"></div>
+        <div class="panel" id="panel-sig"></div>
+        <div class="panel" id="panel-sonar"></div>
+      </div>
+      <!-- V5.2：运行 / 终止 / 操作日志 / 帮助文档 —— 左侧面板正下方的 2×2 按钮区 -->
+      <div class="sidebar-foot" id="sidebar-foot">
+        <!-- V5.5：运行按钮内置圆环进度（替代原板块底部的横向进度条） -->
+        <button class="sf-btn primary run-btn" id="btn-run" title="按当前海区 / 环境 / 声源 / 接收参数执行信号级精细仿真（全场声场 + 多途信道 + 接收波形）">
+          <span class="run-lab" id="run-lab">▶ 运行仿真</span>
+          <span class="run-ring" id="run-ring" aria-hidden="true">
+            <svg viewBox="0 0 36 36">
+              <circle class="rr-track" cx="18" cy="18" r="14.5"></circle>
+              <circle class="rr-arc" id="rr-arc" cx="18" cy="18" r="14.5"></circle>
+            </svg>
+            <b class="rr-txt" id="rr-txt"></b>
+          </span>
+        </button>
+        <button class="sf-btn danger" id="btn-stop" disabled title="中止当前正在执行的仿真计算">■ 终止计算</button>
+        <button class="sf-btn" id="btn-log" title="查看本次会话的操作日志（计算、切面、方案、数据导入等）">操作日志</button>
+        <button class="sf-btn" id="btn-help" title="打开完整使用手册（含鼠标操作、模型选型、物理公式与算例说明）">帮助文档</button>
+      </div>
+    </aside>
+
+    <!-- ================= 主列：上「三板块」下「分析绘图区」 ================= -->
+    <div class="main-col" id="main-col">
+
+      <section class="stage" id="stage">
+
+        <!-- ============ V1.5：板块切换条（单页大版面，一次只显示一个板块） ============ -->
+        <div class="stage-tabs" id="stage-tabs">
+          <button class="stab active" data-pane="map" title="世界地图（选定仿真区域）—— 手掌漫游 / 圈选仿真区域（快捷键 Alt+1）">
+            <span class="st-name">世界地图（选定仿真区域）</span>
+          </button>
+          <button class="stab" data-pane="terrain" title="三维地形（选择发射接收）—— 声源 / 接收阵列布放（快捷键 Alt+2）">
+            <span class="st-name">三维地形（选择发射接收）</span>
+          </button>
+          <button class="stab" data-pane="core" title="声场分析（声场切面声线轨迹）—— 核心板块（快捷键 Alt+3）">
+            <span class="st-name">声场分析（声场切面声线轨迹）</span>
+          </button>
+          <button class="stab" data-pane="ocean" title="海洋环境（查看全球海洋环境）—— 填色等值图 / 矢量箭头 / 垂向剖面 / 时间序列 / 三维切片 + 等值面 / 12 月逐帧动画（快捷键 Alt+4）">
+            <span class="st-name">海洋环境（查看全球海洋环境）</span>
+          </button>
+          <!-- V8.0：基础知识（独立知识模块 —— 参数与仿真完全解耦） -->
+          <button class="stab" data-pane="kb" title="基础知识（海洋声传播原理）—— 海洋环境与地形对声传播的影响、四大传播算法的公式与推导、10 个可拖动参数的互动实验室（快捷键 Alt+5）；本板块参数独立，不影响任何仿真结果">
+            <span class="st-name">基础知识（海洋声传播原理）</span>
+          </button>
+          <div class="st-hint" id="stage-hint">当前板块独占整个中央版面 · 点上方按钮或按 Alt+1 / 2 / 3 / 4 / 5 切换</div>
+        </div>
+
+        <div class="panes" id="panes">
+
+          <!-- ---------- 板块 ①：世界地图 · 仿真区域选择与确认（V5.0：代码瘦身 · 计算提速） ---------- -->
+          <section class="pane pane-map active" id="pane-map" data-pane="map">
+            <!-- V5.5：原「鼠标提示行」+ 浮在地图上的坐标/确认浮层合并为单行工具条 —— 主体画面不再被遮挡 -->
+            <div class="pane-head map-head">
+              <div class="map-tools">
+                <button class="ptool maptool active" data-maptool="hand" title="手掌漫游（默认）：左键拖动平移地图，滑到东西边缘自动环绕，滚轮缩放">🖐 漫游</button>
+                <button class="ptool maptool" data-maptool="rect" title="矩形框选：左键拖出红框，再按「✔ 确认仿真区域」生效（完成后自动回到漫游）">▭ 框选</button>
+                <button class="ptool" id="btn-map-world" title="全球视图（等经纬度 1:1）">全球</button>
+                <button class="ptool" id="btn-map-zoom" title="缩放到当前圈选海域">定位所选</button>
+                <button class="ptool sq" id="btn-map-in" title="放大（滚轮亦可）">＋</button>
+                <button class="ptool sq" id="btn-map-out" title="缩小（滚轮亦可）">－</button>
+              </div>
+              <div class="map-coord" title="直接键入经纬度边界，与框选结果双向同步">
+                <label>W <input id="map-lon-min" type="number" step="0.01" title="西边界经度"></label>
+                <label>E <input id="map-lon-max" type="number" step="0.01" title="东边界经度"></label>
+                <label>S <input id="map-lat-min" type="number" step="0.01" title="南边界纬度"></label>
+                <label>N <input id="map-lat-max" type="number" step="0.01" title="北边界纬度"></label>
+                <button class="btn sm primary" id="btn-confirm-region" title="按当前圈选范围裁剪 GEBCO 地形，建立仿真区域">✔ 确认仿真区域</button>
+                <button class="btn sm" id="btn-map-clear" title="清除当前圈选，回到手掌漫游">清除</button>
+              </div>
+            </div>
+            <div class="pane-body map-body">
+              <canvas id="mapCanvas"></canvas>
+              <div class="map-tip" id="map-scale-tip">🖐 漫游中 · 左键拖动平移 · 滚轮缩放</div>
+            </div>
+          </section>
+
+          <!-- ---------- 板块 ②：三维地形 · 声源 / 接收布放 ---------- -->
+          <section class="pane pane-3d" id="pane-3d" data-pane="terrain">
+            <div class="pane-head">
+              <label class="mini" title="深度轴垂直拉伸：默认「自动」—— 按区域尺寸与最大深度自动配比（高 ≈ 长宽最大边 ÷ 3.5）；拖动滑条转为手动（对数刻度 0.5–2000×）">深度 ×<b id="vscale-out">自动</b>
+                <input type="range" id="rng-vscale" min="0" max="1000" step="1" value="500">
+              </label>
+              <button class="ptool" id="btn-vauto" title="恢复自动垂直拉伸：按当前区域尺寸与最大深度重新配比">自动</button>
+              <span class="tip-ico drag-hint" title="拖动模型＝前后左右移动；Alt+拖动＝升降深度；越界会被自动收回仿真区域内；点选模型（出现橙色高亮环）后按 Delete / Backspace 删除">ⓘ</span>
+              <div class="pane-tools">
+                <button class="ptool" data-cam="top" title="俯视（自上向下看，北朝上）">俯视</button>
+                <button class="ptool" data-cam="front" title="正视（自南向北看）">正视</button>
+                <button class="ptool" data-cam="side" title="侧视（自东向西看）">侧视</button>
+                <button class="ptool" data-cam="reset" title="复位到默认等轴测视角">复位</button>
+                <button class="ptool on" id="btn-terrain-3d" title="海底图（彩色海底地形面）：可选择项，再点一次隐藏 —— 隐藏后只留精细网格线，呈线框地形">海底图</button>
+                <button class="ptool on" id="btn-sea-3d" title="海面图（半透明海平面）：可选择项，再点一次隐藏 —— 隐藏后俯视可直视水体与海底地形">海面图</button>
+                <button class="ptool" id="btn-grid-3d" title="海底精细网格：沿 GEBCO 高程网格铺贴经纬网线，逐点跟随真实海底起伏（可选择项，再点一次关闭）">网格</button>
+                <button class="ptool" id="btn-measure" title="测距：在海面 / 水平面上依次点击测点，测量两点（多点）间水平距离与方位；俯视图下即为图上量距；双击清除">测距</button>
+                <button class="ptool sq" id="btn-measure-clear" title="清除所有测距点">✕</button>
+                <button class="ptool sq" id="btn-snapshot" title="导出当前视图 PNG">⤓</button>
+              </div>
+            </div>
+            <div class="pane-body">
+              <div id="viewport3d"></div>
+              <div class="measure-hud" id="measure-hud" style="display:none"><b>测距</b><span id="measure-info"></span></div>
+              <div class="legend-float" id="legend-float" style="display:none"></div>
+            </div>
+          </section>
+
+          <!-- ---------- 板块 ③：核心 —— 声场切面 ⊗ 声线轨迹 ---------- -->
+          <section class="pane pane-core" id="pane-core" data-pane="core">
+            <!-- V5.2：切面控制条（模式/声源/方位/平移/垂直水平）并入本工具行，主体画面增高一行 -->
+            <div class="pane-head core-head">
+              <button class="ptool on" data-core="orbit" title="旋转 / 缩放视角">旋转</button>
+              <button class="ptool" data-core="select" title="点击海面拾取切面基准点">选择</button>
+              <button class="ptool" data-core="pan" title="拖动切面沿其法向平移（严格限制在仿真区域内）">平移</button>
+              <div class="sc-inline" id="slice-ctrl"></div>
+              <div class="pane-tools">
+                <select id="sel-field-qty" title="声场量：选择切面颜色的物理量 —— 传播损失 TL（越大传播损失越大）或接收声压级 SPL（= 声源级 − 传播损失，越大信号越强）"><option value="tl">传播损失 TL</option><option value="spl">声压级 SPL</option></select>
+                <select id="sel-slice-cmap" title="声场色系选择：应用于三维切面 / 下栏声场分布图（TL / SPL 连续色标）。被探范围图为语义三色（红可探 / 黄临界 / 绿盲区），不受色系影响"></select>
+                <button class="ptool" id="btn-core-rays" title="在切面上叠加 / 隐藏声线轨迹（不同颜色区分直达 / 海面反射 / 海底反射 / 多次反射；仅射线模型且切面过声源时显示）">声线</button>
+                <button class="ptool" id="btn-core-cov" title="被探范围：这个声源发出的声波，在声场切面的哪些位置能被探测到 —— 按声呐方程（评估参数 SL / NL / DI / DT / TS）逐点计算信噪比 SNR，并按检测阈分区：红 = 可探测（SNR ≥ DT）、黄 = 临界（DT−6 ≤ SNR &lt; DT）、绿 = 盲区（SNR &lt; DT−6），三色之间平滑过渡，黑色细实线勾出分区界限。开启后垂直 / 水平切面整幅切换为被探范围图（不再叠加声场分布，两张图分开看），关闭即恢复声场分布。多声源时左上浮层可逐个切换声源，并可直接拖动「检测阈 DT」滑条实时对比不同阈值下的可探测范围。">被探范围</button>
+                <button class="ptool" id="btn-cmp-models" title="四种传播模型对比：在当前切面方位、参考深度处同图绘制 射线/简正波/抛物方程/波数积分 的 TL(r) 曲线，并给出各模型适用条件与选型指引（回答「仿真时到底选哪个模型」）">模型对比</button>
+                <button class="ptool on" id="btn-terrain-core" title="海底图（彩色海底地形面）：可选择项，再点一次隐藏 —— 隐藏后只留精细网格线，呈线框地形">海底图</button>
+                <button class="ptool on" id="btn-sea-core" title="海面图（半透明海平面）：可选择项，再点一次隐藏 —— 隐藏后俯视可直视水体与海底地形">海面图</button>
+                <button class="ptool" id="btn-grid-core" title="海底精细网格：沿 GEBCO 高程网格铺贴经纬网线，逐点跟随真实海底起伏（可选择项，再点一次关闭）">网格</button>
+                <button class="ptool" data-cam="top" title="俯视（自上向下看，北朝上）">俯视</button>
+                <button class="ptool" data-cam="front" title="正视（自南向北看）">正视</button>
+                <button class="ptool" data-cam="side" title="侧视（自东向西看）">侧视</button>
+                <button class="ptool" data-cam="reset" title="复位到默认等轴测视角">复位</button>
+                <button class="ptool" id="btn-core-measure" title="测距：在海面 / 水平面上依次点击测点，测量两点（多点）间水平距离与方位；俯视图下即为图上量距；双击清除">测距</button>
+                <button class="ptool sq" id="btn-core-measure-clear" title="清除所有测距点">✕</button>
+                <button class="ptool sq" id="btn-core-snapshot" title="导出当前视图 PNG">⤓</button>
+              </div>
+            </div>
+            <div class="pane-body">
+              <div id="viewportCore"></div>
+              <div class="measure-hud" id="measure-hud-core" style="display:none"><b>测距</b><span id="measure-info-core"></span></div>
+              <div class="core-cbar" id="core-cbar" style="display:none">
+                <div class="cc-title" id="cc-title"></div>
+                <div class="cc-bar" id="cc-bar"></div>
+                <div class="cc-labels"><b id="cc-max"></b><span id="cc-mid"></span><b id="cc-min"></b></div>
+              </div>
+              <div class="cov-float" id="cov-float" style="display:none">
+                <div class="cov-hd">被探范围图</div>
+                <div class="cov-src" id="cov-src"></div>
+                <div class="cov-dt">
+                  <span class="clab" title="检测阈 DT：与「评估参数 → 声呐方程 → 检测阈 DT」是同一个参数，任意一处改动两处同步。拖动可实时对比不同检测阈值下的可探测区域大小（DT 越高，可探测范围越小）">检测阈 DT</span>
+                  <input type="range" id="rng-cov-dt" min="-10" max="30" step="0.25" value="6"
+                         title="检测阈 DT（dB）：拖动实时重绘被探范围图 —— DT 越高，红（可探测）区越小、绿（盲区）越大；与评估参数面板的「检测阈 DT」双向同步">
+                  <b id="cov-dt-out">6.0 dB</b>
+                </div>
+                <div class="cov-note">与声场分布图互斥 · 红=可探测 / 黄=临界 / 绿=盲区 · 黑细线=分区界限<br>不透明度见左下浮层</div>
+              </div>
+              <!-- V7.5：图幅不透明度（声场分布图 / 被探范围图各存一份，滑条作用于当前显示的那张） -->
+              <div class="cov-float alpha-float" id="alpha-float" style="display:none">
+                <div class="cov-hd">图幅不透明度</div>
+                <div class="cov-alpha">
+                  <span class="clab" id="alpha-lab">声场分布图</span>
+                  <input type="range" id="rng-plot-alpha" min="0.1" max="1" step="0.05" value="1"
+                         title="当前分析图（声场分布图 / 被探范围图）的不透明度：默认 100% 完全不透明；调低后可透过切面图看到三维模型、声线轨迹与海底地形。三维切面与下栏 2D 切面图同步变化；坐标、等值线、海底地形线与图例保持不透明，读数不受影响。声场分布图与被探范围图各存一份设置，互不干扰。">
+                  <b id="plot-alpha-out">100%</b>
+                </div>
+                <div class="cov-note">默认不透明 · 调低可透视模型 / 声线 / 地形</div>
+              </div>
+              <div class="legend-float legend-core" id="legend-float-core" style="display:none"></div>
+              <div class="core-hud" id="core-hud">—</div>
+            </div>
+          </section>
+
+          <!-- ---------- 板块 ④（V5.0 新增）：海洋环境 · 全球海洋环境多参数可视化 ---------- -->
+          <section class="pane pane-ocean" id="pane-ocean" data-pane="ocean">
+            <div class="pane-head oc-head">
+              <span class="pane-title">🌊 海洋环境</span>
+              <label class="mini" title="环境要素：海表温度 / 盐度 / 混合层深度 / 0–300 m 平均温度 / 表层声速 / 声道轴深度 / 温跃层深度 / 表层流速 / 相对涡度 / 涡动能">要素
+                <select id="sel-oc-var"></select>
+              </label>
+              <label class="mini" title="展示方式：填色等值图（栅格云图 + 等值线）/ 矢量箭头图（表层环流）">方式
+                <select id="sel-oc-mode">
+                  <option value="map">填色等值图</option>
+                  <option value="vec">矢量箭头图</option>
+                </select>
+              </label>
+              <label class="mini" title="资料月（默认 7 月）：拖动即切换 WOA23 气候态月场，按 ▶ 播放可逐帧看季节演变">月 <b id="oc-month-out">7 月</b>
+                <input type="range" id="oc-month" min="1" max="12" step="1" value="7">
+              </label>
+              <button class="ptool" id="btn-oc-play" title="逐帧播放 12 个月（约 1.1 s/帧，先预载全年数据，播完循环）">▶ 播放</button>
+              <button class="ptool on" id="btn-oc-contour" title="叠加 / 取消等值线（Marching Squares，按量级自动取整）">等值线</button>
+              <div class="pane-tools">
+                <button class="ptool" id="btn-oc-locate" title="取点定位到当前仿真区域中心">定位仿真海域</button>
+                <button class="ptool sq" id="btn-oc-snap" title="导出当前海洋环境视图为 PNG">⤓</button>
+              </div>
+            </div>
+            <div class="pane-body oc-body">
+              <div class="oc-main">
+                <canvas id="oceanCanvas"></canvas>
+                <div class="oc-hud" id="ocean-hud">—</div>
+                <div class="oc-cbar">
+                  <div class="occ-title" id="oc-cbar-title">—</div>
+                  <div class="occ-bar" id="oc-cbar-bar"></div>
+                  <div class="occ-labels"><b id="oc-cbar-min"></b><b id="oc-cbar-max"></b></div>
+                </div>
+              </div>
+              <aside class="oc-side">
+                <div class="oc-card">
+                  <div class="occ-h"><b>垂向剖面</b><span class="mini" id="oc-prof-title">—</span></div>
+                  <canvas id="oc-prof"></canvas>
+                </div>
+                <div class="oc-card">
+                  <div class="occ-h"><b>12 月时间序列</b><span class="mini" id="oc-ts-title">—</span></div>
+                  <canvas id="oc-ts"></canvas>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- ---------- 板块 ⑤（V8.0 新增）：基础知识 · 海洋声传播原理（独立知识模块） ---------- -->
+          <section class="pane pane-kb" id="pane-kb" data-pane="kb">
+            <div class="pane-head kb-head">
+              <span class="pane-title">📘 基础知识 · 海洋声传播原理</span>
+              <div class="kb-chaptabs" id="kb-chaptabs"></div>
+              <div class="pane-tools">
+                <span class="mini" title="本板块的全部参数都是独立沙盒：改动它们不会影响左侧八大参数，也不会改变任何仿真结果；反之亦然">独立沙盒 · 不影响仿真</span>
+              </div>
+            </div>
+            <div class="pane-body kb-body">
+              <div class="kb-wrap" id="kb-wrap"></div>
+            </div>
+          </section>
+
+        </div>
+      </section>
+
+      <!-- 上下可拖拽分隔条（双击恢复 2:1） -->
+      <div class="hsplitter" id="hsplitter" title="上下拖拽：调整中央大版面 / 绘图区高度；双击恢复 0.72:0.28"></div>
+
+      <section class="plotpanel" id="plot-panel">
+        <div class="plot-head" id="plot-tabs">
+          <button data-plot="slice" class="active">声场切面</button>
+          <button data-plot="wave">时域波形</button>
+          <button data-plot="spec">频谱 / PSD</button>
+          <button data-plot="tf">时频 STFT</button>
+          <button data-plot="arrival">多途到达</button>
+          <button data-plot="profile">环境剖面</button>
+          <button data-plot="bearing">方位谱 / 历程</button>
+          <div class="right">
+            <!-- V6.5：参数改动后的「结果已过期」提示（运行前清空旧结果之外的兜底保险） -->
+            <span class="stale-badge" id="stale-badge" hidden>⚠ 参数已改动 · 图上为上次运行结果</span>
+            <span class="tip-ico" id="plot-hint" title="与板块 ③ 声场分析联动 · 鼠标在图上移动可拾取读数 · 点击标签条右侧「＋ 辅助视图 A/B」可弹出旁证图">ⓘ</span>
+            <!-- V1.3：信号类图形必须指定接收阵列 / 监测点 -->
+            <select id="sel-sig-rx" style="display:none" title="信号分析对象：选择接收阵列 / 监测点（时域波形、频谱、时频图、到达结构、方位谱均针对该接收站）"></select>
+            <button class="btn sm" id="btn-aux-a" title="弹出辅助视图 A（默认隐藏，点击才显示）">＋ 辅助视图 A</button>
+            <button class="btn sm" id="btn-aux-b" title="弹出辅助视图 B（默认隐藏，点击才显示）">＋ 辅助视图 B</button>
+            <button class="btn sm" id="btn-export-plot">导出图片</button>
+            <button class="btn sm" id="btn-export-data">导出数据</button>
+          </div>
+        </div>
+        <div class="plot-grid" id="plot-grid">
+          <div class="plot-card main" id="card-main">
+            <div class="ph"><b id="card-main-title">声场切面（传播损失 TL / dB）</b><span class="mini" id="card-main-info"></span>
+            <div class="right">
+              <!-- V6.6：接收时域波形纵轴量纲切换（声压 μPa / 声压级 dB / 接收电压 V，电压按接收单元灵敏度换算） -->
+              <span id="wave-unit" class="wave-unit" style="display:none"></span>
+              <!-- V6.4/V6.6：曲线显示开关 —— 时域波形 / 频谱 / 时频 / 多途到达 四张图
+                   都可分别选择要显示的声源（各源分源曲线 + 合成总曲线） -->
+              <span id="wave-toggles" class="wave-toggles" style="display:none"></span>
+              <button class="btn sm" id="btn-zoom-reset" title="撤销放大，恢复完整时间 / 频率轴（在图上双击亦可）">⤢ 复位</button><!-- V7.3：声场色系下拉框移至板块③工具行（紧邻声场量选择，所见即所选） --></div></div>
+            <canvas id="plot-main"></canvas><div class="plot-readout" id="readout-main"></div><div class="zoom-rect" id="zoom-rect" style="display:none"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ 辅助视图（按钮弹出，默认不显示） ============ -->
+      <div class="aux-win" id="aux-a">
+        <div class="aux-head" id="aux-a-head">
+          <b>辅助视图 A · <span id="aux-a-title">—</span></b>
+          <div class="right">
+            <button class="btn sm" id="btn-export-a">PNG</button>
+            <button class="aux-x" id="aux-a-close" title="关闭">×</button>
+          </div>
+        </div>
+        <div class="aux-body"><canvas id="plot-a"></canvas></div>
+      </div>
+      <div class="aux-win" id="aux-b">
+        <div class="aux-head" id="aux-b-head">
+          <b>辅助视图 B · <span id="aux-b-title">—</span></b>
+          <div class="right">
+            <button class="btn sm" id="btn-export-b">PNG</button>
+            <button class="aux-x" id="aux-b-close" title="关闭">×</button>
+          </div>
+        </div>
+        <div class="aux-body"><canvas id="plot-b"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="statusbar">
+    <span>数据源 <b>GEBCO_2026 (15″)</b></span>
+    <span id="st-region">区域：未选择</span>
+    <span id="st-model">模型：射线理论</span>
+    <span id="st-points">声源 0 · 接收 0</span>
+    <span id="st-last">最近计算：—</span>
+    <span style="margin-left:auto">Z 轴向下为正 · 单位 SI / 水声标准</span>
+  </div>
+</div>
+
+<!-- ================= 模态框 ================= -->
+<div class="modal-mask" id="modal-mask">
+  <div class="modal">
+    <div class="mh"><span id="modal-title">帮助文档</span><button class="x" id="modal-x">×</button></div>
+    <div class="mb" id="modal-body"></div>
+    <div class="mf" id="modal-foot"></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- ================= 脚本（传统 script，file:// 双击可运行，禁用 ES Module） ================= -->
+<script src="vendor/three.min.js"></script>
+<script src="vendor/pako.min.js"></script>
+<script src="data/gebco-fine.js"></script>
+<script src="data/coastline.js"></script>
+<script src="data/woa23-index.js"></script>
+<script src="data/ocean-currents.js"></script>
+<script src="js/core-utils.js"></script>
+<script src="js/theme.js"></script>
+<script src="js/env-module.js"></script>
+<script src="js/geo-module.js"></script>
+<script src="js/propagation.js"></script>
+<script src="js/source-module.js"></script>
+<script src="js/array-module.js"></script>
+<script src="js/signal-module.js"></script>
+<script src="js/sonar-module.js"></script>
+<script src="js/plot2d.js"></script>
+<script src="js/kb-module.js"></script>
+<script src="js/models3d.js"></script>
+<script src="js/render3d.js"></script>
+<script src="js/ocean-module.js"></script>
+<script src="js/spectrum-editor.js"></script>
+<script src="js/compute-scheduler.js"></script>
+<script src="js/examples.js"></script>
+<script src="js/ui-panels.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
